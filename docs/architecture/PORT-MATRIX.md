@@ -20,6 +20,7 @@ Deze matrix voorkomt:
 | Status | Betekenis |
 |---|---|
 | `CONFIRMED_GITHUB` | Bevestigd in GitHub compose/config. |
+| `USER_SUPPLIED` | Aangeleverd door Jennick; nog te valideren tegen local/UAT wanneer dit afwijkt van GitHub. |
 | `CONFIRMED_LOCAL` | Bevestigd in lokale WORK-map of lokale runtime. |
 | `CONFIRMED_UAT_REPO` | Bevestigd in de UAT-repo op de server. |
 | `CONFIRMED_UAT_RUNTIME` | Bevestigd via draaiende UAT-containers. |
@@ -27,8 +28,24 @@ Deze matrix voorkomt:
 | `RESERVED` | Gereserveerd voor toekomstige module. |
 | `DEPRECATED_CANDIDATE` | Mogelijk oud of te vervangen. Niet verwijderen zonder controle. |
 | `CHECK_UAT_REPLACEMENT` | Vergelijken met UAT-runtime, mogelijk vervangen door andere service. |
+| `PORT_DRIFT_TO_CHECK` | Verschil tussen aangeleverde matrix en GitHub/local/UAT. Eerst controleren, niet blind wijzigen. |
 | `CONFLICT` | Poortconflict gevonden. |
 | `UNKNOWN` | Nog niet bevestigd. |
+
+## Aangeleverde modulematrix
+
+Bron: aangeleverd door Jennick op 2026-06-26.  
+Deze tabel wordt gebruikt als gewenste/actuele werkmatrix, maar afwijkingen tegenover GitHub blijven expliciet zichtbaar tot local/UAT zijn gescand.
+
+| Module/service | Backend hostpoort | Frontend hostpoort | Database hostpoort | Status | Opmerking |
+|---|---:|---:|---:|---|---|
+| Verkoop | 20030 | 20040 | 20031 | `USER_SUPPLIED` / `CONFIRMED_GITHUB` | Komt overeen met GitHub `docker-compose.yml`. |
+| Website | 20050 | 20060 | 20051 | `USER_SUPPLIED` / `PORT_DRIFT_TO_CHECK` | Aangeleverd backend `20050`; GitHub `main` toont backend hostpoort `20052`. Local/UAT bevestigen vóór wijziging. |
+| Inventaries | 20070 | 20080 | 20071 | `USER_SUPPLIED` / `CONFIRMED_GITHUB` / `DEPRECATED_CANDIDATE` | Naam/functie controleren. Mogelijk oude skeleton of verkeerd gespelde module. |
+| Facturatie | 20100 | 20110 | 20101 | `USER_SUPPLIED` / `CONFIRMED_GITHUB` / `DEPRECATED_CANDIDATE` | Actuele status controleren tegen UAT. |
+| Magazijn | 20120 | 20130 | 20121 | `USER_SUPPLIED` / `CONFIRMED_GITHUB` / `DEPRECATED_CANDIDATE` | Actuele status controleren tegen UAT. |
+| Productie | 20140 | 20150 | 20141 | `USER_SUPPLIED` / `CONFIRMED_GITHUB` / `DEPRECATED_CANDIDATE` | Mogelijke overlap met latere Productie/CNC/MES-laag. |
+| Overzicht-modules | 20160 | 20162 | 20161 | `USER_SUPPLIED` / `CONFIRMED_GITHUB` / `DEPRECATED_CANDIDATE` | Mogelijke overlap met Core/module registry. |
 
 ## Bevestigde GitHub main poorten
 
@@ -36,15 +53,21 @@ Bron: `docker-compose.yml` op GitHub `main`.
 
 | Module/service | Backend hostpoort | Frontend hostpoort | Database hostpoort | Extra | Status | Opmerking |
 |---|---:|---:|---:|---|---|---|
-| Core | 20010 | 20020 | 20011 | - | `CONFIRMED_GITHUB` | Hoofdprogramma/control-plane. |
+| Core | 20010 | 20020 | 20011 | - | `CONFIRMED_GITHUB` | Hoofdprogramma/control-plane. Niet opgenomen in aangeleverde modulelijst, maar wel actief in compose. |
 | Verkoop | 20030 | 20040 | 20031 | - | `CONFIRMED_GITHUB` | Sales-module. |
-| Website | 20052 | 20060 | 20051 | MailHog UI 20053 | `CONFIRMED_GITHUB` | Website-module; MailHog lijkt lokaal/dev. |
+| Website | 20052 | 20060 | 20051 | MailHog UI 20053 | `CONFIRMED_GITHUB` / `PORT_DRIFT_TO_CHECK` | GitHub `main` gebruikt backend hostpoort `20052`; aangeleverde matrix zegt `20050`. |
 | Inventaries | 20070 | 20080 | 20071 | - | `CONFIRMED_GITHUB` / `DEPRECATED_CANDIDATE` | Naam/functie controleren. Mogelijk oude skeleton of verkeerd gespelde module. |
 | Facturatie | 20100 | 20110 | 20101 | - | `CONFIRMED_GITHUB` / `DEPRECATED_CANDIDATE` | Actuele status controleren tegen UAT. |
 | Magazijn | 20120 | 20130 | 20121 | - | `CONFIRMED_GITHUB` / `DEPRECATED_CANDIDATE` | Actuele status controleren tegen UAT. |
 | Productie | 20140 | 20150 | 20141 | - | `CONFIRMED_GITHUB` / `DEPRECATED_CANDIDATE` | Mogelijke overlap met latere Productie/CNC/MES-laag. |
 | Overzicht-modules | 20160 | 20162 | 20161 | - | `CONFIRMED_GITHUB` / `DEPRECATED_CANDIDATE` | Mogelijke overlap met Core/module registry. |
-| AI-tools | 20170 | - | - | - | `CONFIRMED_GITHUB` | Tool/backend service. |
+| AI-tools | 20170 | - | - | - | `CONFIRMED_GITHUB` | Tool/backend service. Niet opgenomen in aangeleverde modulelijst, maar wel actief in compose. |
+
+## Vastgestelde afwijkingen
+
+| Onderwerp | Aangeleverde matrix | GitHub main compose | Status | Actie |
+|---|---:|---:|---|---|
+| Website backend hostpoort | 20050 | 20052 | `PORT_DRIFT_TO_CHECK` | Local/UAT-runtime uitlezen. Niet blind aanpassen. |
 
 ## Bekend uit projectstand, nog te bevestigen
 
@@ -103,6 +126,7 @@ Voorbeeld CNC:
 3. Geen directe UAT-runtime wijziging zonder vergelijking met GitHub en lokale WORK-map.
 4. `DEPRECATED_CANDIDATE` betekent niet verwijderen; eerst controleren of containers, data, volumes, imports, routes of module-registraties nog bestaan.
 5. UAT-runtime is leidend voor wat echt draait; GitHub is leidend voor wat als broncode bedoeld is; verschillen worden als drift gemarkeerd.
+6. Aangeleverde poorten met `PORT_DRIFT_TO_CHECK` worden niet automatisch in compose aangepast zonder local/UAT-bewijs.
 
 ## Te vergelijken bronnen
 
